@@ -1,3 +1,5 @@
+import authRouter from './routes/auth.js';
+import usersRouter from './routes/users.js';
 import express from 'express';
 import https from 'https';
 import fs from 'fs';
@@ -23,6 +25,8 @@ app.get('/info', (req, res) => {
 
 // Routes
 app.use('/rooms', roomsRouter);
+app.use('/', authRouter);          // /register and /login
+app.use('/users', usersRouter);
 
 // Unknown endpoint: JSON 404 instead of Express's HTML page
 app.use((req, res) => {

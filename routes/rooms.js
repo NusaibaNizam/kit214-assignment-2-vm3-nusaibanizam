@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import pool from '../db.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 const COLUMNS = 'id, name, targetUrl, interfaceType, userId';
@@ -31,7 +32,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /rooms: create a room
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
     const error = validateRoom(req.body);
     if (error) return res.status(400).json({ error });
 
@@ -40,7 +41,7 @@ router.post('/', async (req, res) => {
         name: req.body.name.trim(),
         targetUrl: req.body.targetUrl,
         interfaceType: req.body.interfaceType ?? 'whiteboard',
-        userId: req.body.userId != null ? String(req.body.userId) : null
+        userId: req.user.id != null ? String(req.user.id) : null
     };
 
     try {
@@ -57,8 +58,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /rooms/:id: update a room
-
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAuth, async (req, res) => {
     // 1. Does the room exist? (404 takes priority over 400)
     const [existing] = await pool.query('SELECT id FROM rooms WHERE id = ?', [req.params.id]);
     if (existing.length === 0) return res.status(404).json({ error: 'Room not found.' });
@@ -85,7 +85,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /rooms/:id: delete a room
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
     const [result] = await pool.query('DELETE FROM rooms WHERE id = ?', [req.params.id]);
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Room not found.' });
     res.status(204).end();
