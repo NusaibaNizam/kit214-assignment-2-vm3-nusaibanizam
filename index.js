@@ -1,6 +1,7 @@
 import express from 'express';
 import https from 'https';
 import fs from 'fs';
+import pool from './db.js';
 
 const app = express();
 app.use(express.json());
@@ -17,6 +18,10 @@ app.use((req, res, next) => {
 app.get('/info', (req, res) => {
     res.json({ name: "Nusaiba" });
 });
+
+pool.query('SELECT 1')
+    .then(() => console.log('MySQL connected'))
+    .catch(err => console.error('MySQL connection failed:', err.message));
 
 try {
     const options = {
