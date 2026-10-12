@@ -2,11 +2,12 @@ import express from 'express';
 import https from 'https';
 import fs from 'fs';
 import pool from './db.js';
+import roomsRouter from './routes/rooms.js';
 
 const app = express();
 app.use(express.json());
 
-// CORS: allows the provided front-end (a different website) to call your API
+// CORS: allows the provided front-end to call this API
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, x-api-key, Authorization");
@@ -15,8 +16,25 @@ app.use((req, res, next) => {
     next();
 });
 
+// Service info (spec: name and student ID)
 app.get('/info', (req, res) => {
-    res.json({ name: "Nusaiba" });
+    res.json({ name: "Nusaiba", studentId: "203819" });
+});
+
+// Routes
+app.use('/rooms', roomsRouter);
+
+// Unknown endpoint: JSON 404 instead of Express's HTML page
+app.use((req, res) => {
+    res.status(404).json({ error: 'Endpoint not found.' });
+});
+
+// Bad JSON body or unexpected error: JSON response
+app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed')
+        return res.status(400).json({ error: 'Request body is not valid JSON.' });
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error.' });
 });
 
 pool.query('SELECT 1')
