@@ -8,6 +8,7 @@ import roomsRouter from './routes/rooms.js';
 import bookingsRouter from './routes/bookings.js';
 import invitesRouter from './routes/invites.js';
 import quoteRouter from './routes/quote.js';
+import scrapeRouter from './routes/scrape.js';
 
 const app = express();
 app.use(express.json());
@@ -34,6 +35,7 @@ app.use('/users', usersRouter);
 app.use('/bookings', bookingsRouter);
 app.use('/invites', invitesRouter);
 app.use('/quote', quoteRouter);
+app.use('/scrape', scrapeRouter);
 
 // Unknown endpoint: JSON 404 instead of Express's HTML page
 app.use((req, res) => {

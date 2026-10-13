@@ -16,3 +16,15 @@ export function requireAuth(req, res, next) {
         return res.status(401).json({ error: 'Invalid or expired token. Please log in again.' });
     }
 }
+
+// Like requireAuth, but doesn't reject requests without a token
+export function optionalAuth(req, res, next) {
+    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+    if (scheme === 'Bearer' && token) {
+        try {
+            const payload = jwt.verify(token, process.env.JWT_SECRET);
+            req.user = { id: payload.userId, username: payload.username };
+        } catch { /* invalid token: continue as guest */ }
+    }
+    next();
+}
