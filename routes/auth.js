@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from '../db.js';
 import 'dotenv/config';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -58,6 +59,11 @@ router.post('/login', async (req, res) => {
         { expiresIn: '8h' }
     );
     res.json({ token, message: 'Login successful.', userId: user.id, username: user.username });
+});
+
+// GET /verify: used by the Room service (VM2) to check a user's token with this service
+router.get('/verify', requireAuth, (req, res) => {
+    res.json({ valid: true, userId: req.user.id, username: req.user.username });
 });
 
 export default router;
