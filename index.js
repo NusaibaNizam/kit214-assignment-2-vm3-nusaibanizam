@@ -5,9 +5,11 @@ import https from 'https';
 import fs from 'fs';
 import pool from './db.js';
 import roomsRouter from './routes/rooms.js';
+import bookingsRouter from './routes/bookings.js';
 
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 // CORS: allows the provided front-end to call this API
 app.use((req, res, next) => {
@@ -27,6 +29,7 @@ app.get('/info', (req, res) => {
 app.use('/rooms', roomsRouter);
 app.use('/', authRouter);          // /register and /login
 app.use('/users', usersRouter);
+app.use('/bookings', bookingsRouter);
 
 // Unknown endpoint: JSON 404 instead of Express's HTML page
 app.use((req, res) => {
