@@ -9,8 +9,8 @@ const router = Router();
 // Returns an error message, or null if valid
 function validateBooking(body, requireRoom) {
     const { name, roomId, startTime, endTime } = body ?? {};
-    if (typeof name !== 'string' || name.trim().length === 0)
-        return 'Meeting name is required.';
+    if (typeof name !== 'string' || name.trim().length < 3)
+        return 'Meeting name is required and must be at least 3 characters.';
     if (requireRoom && (roomId == null || String(roomId).trim() === ''))
         return 'roomId is required.';
     if (typeof startTime !== 'string' || isNaN(new Date(startTime)))
