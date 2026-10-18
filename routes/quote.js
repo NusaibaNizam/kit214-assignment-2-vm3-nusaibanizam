@@ -95,8 +95,8 @@ router.get('/', async (req, res) => {
     }
     const q = list[Math.floor(Math.random() * list.length)];
     res.status(418).json({
-        quote: q.text,
-        source: `${q.speaker}, Avatar: The Last Airbender${q.episode ? ` (${q.episode})` : ''}`
+        quote: `${q.text} - ${q.speaker}`,                                         // the speaker shows in any front-end
+        source: `Avatar: The Last Airbender${q.episode ? ` (${q.episode})` : ''}`  // the episode it came from
     });
 });
 
